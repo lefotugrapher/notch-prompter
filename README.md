@@ -2,22 +2,42 @@
 
 <h1 align="center">Notch Prompter</h1>
 
-<p align="center">A teleprompter that hangs from your MacBook's notch, right under the camera, and scrolls as you talk.</p>
+<p align="center"><b>The teleprompter that moves with your voice.</b><br>It hangs from your MacBook's notch, right under the camera, listens as you talk, and lights up each word as you say it.</p>
+
+<p align="center"><img src="docs/00-moves-with-your-voice.jpg" width="900" alt="It moves with your voice: words light up as you say them"></p>
+
+## 🎙 It moves with your voice
+
+This is the whole point of Notch Prompter.
+
+Normal teleprompters scroll at a fixed speed. Speed up and they're behind you, slow down or take a breath and they run away from you. You end up reading to keep up with the scroll instead of talking to your viewer.
+
+Notch Prompter has no speed to set. It listens:
+
+| You... | Notch Prompter... |
+|---|---|
+| talk | lights up each word as you say it |
+| stop to think | waits for you |
+| mess up a line and say it again | stays on that line |
+| skip a line | catches up to where you are |
+| add an "um" or go off script | ignores it and doesn't jump around |
+
+All of it runs on your Mac with Apple's on-device speech recognition. Nothing you say is uploaded.
 
 <p align="center"><img src="docs/demo.gif" width="720" alt="Notch Prompter following a read-through"></p>
 
-Read a script while looking straight into the camera. Notch Prompter listens to you (on your Mac, nothing is uploaded) and lights up each word as you say it, so you can go at your own pace instead of chasing a scroll speed.
+Prefer a fixed speed? There's an [Auto-scroll](#or-let-it-scroll-on-its-own) mode too.
 
 ## How it works
 
-### It follows your voice
+### What you see while you talk
 
 ![It follows your voice](docs/01-follows-your-voice.jpg)
 
 - Words you've said turn white, the rest stay grey, so your eyes always know where you are.
 - You see 5 lines before and 5 after (you can change this).
 - Stop talking and it waits. Mess up a line and say it again: it stays where you are. Skip a line: it catches up.
-- Misheard words, "um"s and filler don't make it jump. It matches the last few words you said against the script, ignores common words like "the" and "you", and needs a strong match twice in a row before it skips ahead.
+- How it keeps up: it matches the last few words you said against the script, allows for misheard words, ignores common words like "the" and "you", and needs a strong match twice in a row before it skips ahead. So a misheard word or an "um" never makes it jump.
 
 ### Hover the notch for controls
 
