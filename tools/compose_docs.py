@@ -80,18 +80,18 @@ save(img, "01-follows-your-voice.jpg")
 # 2. hover controls: the panel, plus a zoomed strip of the buttons with a label under each
 p = Image.open(f"{SH}/hover_1.png").convert("RGBA")
 img, px = stage(p, H=1500)
-bar = p.crop((370, 686, 910, 740)); Z = 3
+bar = p.crop((345, 686, 935, 740)); Z = 3
 bar = bar.resize((bar.width * Z, bar.height * Z), Image.LANCZOS)
 bx, by = (2560 - bar.width) // 2, 880
 d = ImageDraw.Draw(img)
 d.rounded_rectangle([bx - 30, by - 24, bx + bar.width + 30, by + bar.height + 24], 40, fill=(0, 0, 0, 235))
 img.alpha_composite(bar, (bx, by))
-d.rounded_rectangle([px + 360, 682, px + 920, 744], 18, outline=(242, 166, 59, 255), width=4)
+d.rounded_rectangle([px + 335, 682, px + 945, 744], 18, outline=(242, 166, 59, 255), width=4)
 d.line([(px + 640, 744), (px + 640, by - 24)], fill=(242, 166, 59, 160), width=3)
-names = [(406, "Start"), (462, "Back"), (524, "Play /\npause"), (586, "Next"), (652, "Text\nsmaller"), (708, "Text\nbigger"), (796, "Voice /\nAuto"), (872, "All\ncontrols")]
+names = [(377, "Start"), (433, "Back"), (495, "Play /\npause"), (558, "Next"), (624, "Text\nsmaller"), (680, "Text\nbigger"), (767, "Voice /\nAuto"), (845, "All\ncontrols"), (902, "Close")]
 f = F("Semibold", 30)
 for x, t in names:
-    cx = bx + (x - 370) * Z
+    cx = bx + (x - 345) * Z
     d.line([(cx, by + bar.height + 26), (cx, by + bar.height + 60)], fill=(242, 166, 59, 255), width=4)
     for k, ln in enumerate(t.split("\n")):
         w = d.textbbox((0, 0), ln, font=f)[2]

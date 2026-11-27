@@ -23,13 +23,15 @@ Read a script while looking straight into the camera. Notch Prompter listens to 
 
 ![Hover the notch for controls](docs/02-hover-controls.jpg)
 
-Back to the start, previous and next line, play and pause, text smaller and bigger, switch between Voice and Auto-scroll, and open the full controls. All without leaving the app you're recording in.
+Back to the start, previous and next line, play and pause, text smaller and bigger, switch between Voice and Auto-scroll, open the full controls, and **✕ to close it**. All without leaving the app you're recording in.
+
+Closing hides the prompter and stops listening. Bring it back with ⌃⌥H or from the 🎙 menu bar icon. Right-click the prompter for Hide and **Quit**.
 
 ### The control window
 
 ![The control window](docs/03-control-window.jpg)
 
-- Paste your script, type it in, or open a `.md` / `.txt` file.
+- Paste your script, type it in, or open a `.md` / `.txt` file. **Paste & replace** puts pasted text in its own file (`~/Documents/Notch Prompter Script.md`), so it never overwrites a script you opened. The window shows which file you're editing.
 - Use `/` for a short breath and `//` for a longer pause. They don't show up on the prompter.
 - In a Markdown file, anything before the first `---` line is treated as your own notes and is not shown.
 - Sliders for text size, speed, width and how many lines of context to show.
@@ -88,6 +90,7 @@ Testing hooks:
 - `NP_SIM=1`: a fake, messy speaker (misheard words, filler, skipped lines, retakes) that prints whether the prompter landed on the right line each time.
 - `NP_DEMO=1`: a clean fake read-through, used for the GIF above.
 - `NP_POS=line,word`, `NP_HOVER=1`, `NP_CONTROLS=1` and `NP_AUTOPLAY=1`: freeze states for screenshots.
+- `NP_TEST_CLOSE=1`: fires the same close action as the ✕ button and prints whether the prompter hid and stopped listening.
 
 The README images are built by `tools/compose_docs.py` from window captures, and the icon by `tools/make_icon.swift`.
 

@@ -110,6 +110,12 @@ final class Prompter: ObservableObject {
         if m != mtime { reload() }
     }
     /// Apply text typed/pasted in the control window: saves it to the current script file.
+    /// Pasted text goes into the app's own scratch file, so it never overwrites a script you opened.
+    func pasteAsNew(_ s: String) {
+        let scratch = NSString(string: "~/Documents/Notch Prompter Script.md").expandingTildeInPath
+        path = scratch; UserDefaults.standard.set(scratch, forKey: "script")
+        applyText(s)
+    }
     func applyText(_ s: String) {
         text = s
         try? s.write(toFile: path, atomically: true, encoding: .utf8)
@@ -447,6 +453,13 @@ struct PromptView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(NotchShape().fill(Color.black))
         .onHover { hover = $0 }
+        .contextMenu {
+            Button(p.playing ? "Pause" : "Play") { p.toggle() }
+            Button("Controls & script…") { NotificationCenter.default.post(name: .openControls, object: nil) }
+            Divider()
+            Button("Hide prompter (⌃⌥H to bring back)") { NotificationCenter.default.post(name: .closePrompter, object: nil) }
+            Button("Quit Notch Prompter") { NSApp.terminate(nil) }
+        }
     }
 
     var statusLine: some View {
@@ -480,6 +493,7 @@ struct PromptView: View {
                 .foregroundColor(.white.opacity(0.75)).padding(.horizontal, 8).padding(.vertical, 3)
                 .background(Capsule().fill(Color.white.opacity(0.12)))
             btn("slider.horizontal.3") { NotificationCenter.default.post(name: .openControls, object: nil) }
+            btn("xmark") { NotificationCenter.default.post(name: .closePrompter, object: nil) }
         }.frame(height: 24)
     }
 
@@ -502,7 +516,10 @@ struct PromptView: View {
     }
 }
 
-extension Notification.Name { static let openControls = Notification.Name("np.openControls") }
+extension Notification.Name {
+    static let openControls = Notification.Name("np.openControls")
+    static let closePrompter = Notification.Name("np.closePrompter")
+}
 
 struct NotchShape: Shape {
     func path(in r: CGRect) -> Path {
@@ -531,10 +548,11 @@ struct ControlView: View {
                 Spacer()
                 Text(edited ? "Unsaved changes" : "\(p.lines.count) lines").font(.caption).foregroundColor(.secondary)
                 Button("Paste & replace") {
-                    if let s = NSPasteboard.general.string(forType: .string) { draft = s; p.applyText(s); edited = false }
+                    if let s = NSPasteboard.general.string(forType: .string) { draft = s; p.pasteAsNew(s); edited = false }
                 }
                 Button("Open file…") { NotificationCenter.default.post(name: .openFile, object: nil) }
             }
+            Text("Editing: \((p.path as NSString).abbreviatingWithTildeInPath)").font(.caption).foregroundColor(.secondary).lineLimit(1).truncationMode(.middle)
             TextEditor(text: $draft)
                 .font(.system(size: 14, design: .rounded))
                 .frame(minHeight: 220)
@@ -641,6 +659,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         item.menu = m
 
         NotificationCenter.default.addObserver(self, selector: #selector(showControls), name: .openControls, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(closePrompter), name: .closePrompter, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(openFile), name: .openFile, object: nil)
         registerHotkeys()
         Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in self?.p.reloadIfChanged() }
@@ -649,6 +668,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let pos = ProcessInfo.processInfo.environment["NP_POS"]?.split(separator: ",").compactMap({ Int($0) }), pos.count == 2 {
             p.line = pos[0]; p.word = pos[1]; p.playing = true
             p.heard = p.lines[p.line].words.prefix(p.word).suffix(5).joined(separator: " ")
+        }
+        if ProcessInfo.processInfo.environment["NP_TEST_CLOSE"] == "1" {   // same notification the ✕ button posts
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                print("before: visible=\(self.panel.isVisible) playing=\(self.p.playing)")
+                NotificationCenter.default.post(name: .closePrompter, object: nil)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    print("after ✕: visible=\(self.panel.isVisible) playing=\(self.p.playing)")
+                    self.toggleVis(); print("after ⌃⌥H: visible=\(self.panel.isVisible)")
+                }
+            }
         }
         if ProcessInfo.processInfo.environment["NP_DEMO"] == "1" {
             p.playing = true
@@ -681,6 +710,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         controls?.makeKeyAndOrderFront(nil)
     }
     @objc func toggle() { p.toggle() }
+    /// ✕ on the notch: stop listening and get out of the way. Bring it back with ⌃⌥H or the 🎙 menu.
+    @objc func closePrompter() { if p.playing { p.stop() }; panel.orderOut(nil) }
     @objc func toggleVis() { panel.isVisible ? panel.orderOut(nil) : panel.orderFrontRegardless() }
     @objc func quit() { NSApp.terminate(nil) }
     @objc func toggleLogin(_ sender: NSMenuItem) {
